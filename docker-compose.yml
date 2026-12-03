@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eneba_postgres
+    environment:
+      POSTGRES_USER: eneba
+      POSTGRES_PASSWORD: eneba_dev_password
+      POSTGRES_DB: eneba_marketplace
+    ports:
+      - "5432:5432"
+    volumes:
+      - eneba_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eneba -d eneba_marketplace"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  eneba_pgdata:

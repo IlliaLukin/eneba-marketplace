@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-eneba-base: #240b5c;
+  --color-eneba-deep: #190740;
+  --color-eneba-surface: #2c0f69;
+  --color-eneba-card: #351183;
+  --color-eneba-header: #4618ac;
+  --color-eneba-cta: #fad318;
+  --color-eneba-cta-hover: #ffe047;
+  --color-eneba-lime: #84e916;
+  --color-eneba-mint: #23c299;
+  --color-eneba-muted: #b8add6;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-eneba-base);
+    color: #ffffff;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Subtle custom scrollbar matching Eneba purple palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #140633;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4618ac;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5c27d4;
+}

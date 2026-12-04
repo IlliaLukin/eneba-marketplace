@@ -2,6 +2,12 @@
 
 A full-stack digital game keys & gift cards marketplace modeled after **eneba.com**, built with **React (TypeScript)**, **Go (REST API)**, and **PostgreSQL (`pg_trgm`)**.
 
+## Live Demo
+
+- **Storefront (Vercel):** https://eneba-marketplace-pi.vercel.app/
+- **Backend API (Render):** https://eneba-marketplace-api-utx6.onrender.com/health
+- **AI Chat History:** [docs/AI_CHAT_HISTORY.md](./docs/AI_CHAT_HISTORY.md)
+
 ---
 
 ## Architecture Overview

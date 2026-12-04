@@ -53,6 +53,22 @@ func NewRouter(corsOrigin string, deps Dependencies) http.Handler {
 		MaxAge:           300,
 	}))
 
+	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"service": "eneba-marketplace-api",
+			"status":  "ok",
+			"endpoints": []string{
+				"/health",
+				"/api/homepage",
+				"/api/products",
+				"/api/products/filters",
+				"/api/search",
+			},
+		})
+	})
+
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()

@@ -481,7 +481,7 @@ Shall we start **Part 2**?
 
 ### User Prompt #9
 
-Part 1 checks look solid. Let's jump into Part 2 - keep the handlers thin, make sure pg_trgm handles typos well, and test the key-locking checkout against Neon.
+Looks good, moving to Part 2.
 
 #### Assistant Response
 
@@ -555,7 +555,7 @@ Shall we start **Part 3**?
 
 ### User Prompt #10
 
-Backend looks clean. Moving to Part 3 - scaffold the React and TS shell with Vite, sync types with the Go structs, and get the Eneba layout and search dropdown in place.
+Moving to Part 3.
 
 #### Assistant Response
 
@@ -625,7 +625,7 @@ Shall we start **Part 4**?
 
 ### User Prompt #11
 
-Shell is ready, let's tackle Part 4. Build out the storefront flows and make sure hitting checkout as a guest sends you to login and bounces right back after.
+Moving to Part 4.
 
 #### Assistant Response
 
@@ -676,7 +676,7 @@ Shall we run **Part 5**?
 
 ### User Prompt #12
 
-Nice, all the screens are in. Let's wrap up with Part 5 - spin everything up locally for a real browser test, add some UI unit tests, and prep the Render/Vercel configs.
+Moving to Part 5.
 
 #### Assistant Response
 

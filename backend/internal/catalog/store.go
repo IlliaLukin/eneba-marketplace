@@ -283,18 +283,41 @@ func (s *Store) GetProductBySlug(ctx context.Context, slug string) (ProductDetai
 	return p, nil
 }
 
+func escapeILIKE(raw string) string {
+	replacer := strings.NewReplacer(
+		`\`, `\\`,
+		`%`, `\%`,
+		`_`, `\_`,
+	)
+	return replacer.Replace(raw)
+}
+
 func buildWhereClause(params ListParams) (string, []any) {
 	var clauses []string
 	var args []any
 
 	if q := strings.TrimSpace(params.Query); q != "" {
-		args = append(args, q)
-		idx := len(args)
-		clauses = append(clauses, fmt.Sprintf(`(
-			p.title ILIKE '%%' || $%d || '%%'
-			OR word_similarity($%d, p.title) >= 0.28
-			OR similarity($%d, p.title) >= 0.16
-		)`, idx, idx, idx))
+		escaped := escapeILIKE(q)
+		args = append(args, escaped)
+		escIdx := len(args)
+
+		if len([]rune(q)) == 1 {
+			// Single-character search focuses on title-start and word-start prefixes.
+			clauses = append(clauses, fmt.Sprintf(`(
+				p.title ILIKE $%d || '%%' ESCAPE '\'
+				OR p.title ILIKE '%% ' || $%d || '%%' ESCAPE '\'
+				OR p.title ILIKE '%%-' || $%d || '%%' ESCAPE '\'
+				OR p.title ILIKE '%%:' || $%d || '%%' ESCAPE '\'
+			)`, escIdx, escIdx, escIdx, escIdx))
+		} else {
+			args = append(args, q)
+			rawIdx := len(args)
+			clauses = append(clauses, fmt.Sprintf(`(
+				p.title ILIKE '%%' || $%d || '%%' ESCAPE '\'
+				OR word_similarity($%d, p.title) >= 0.28
+				OR similarity($%d, p.title) >= 0.16
+			)`, escIdx, rawIdx, rawIdx))
+		}
 	}
 
 	if len(params.Platforms) > 0 {
@@ -330,15 +353,21 @@ func buildWhereClause(params ListParams) (string, []any) {
 func buildOrderClause(params ListParams, nextArgIdx int) (string, []any) {
 	q := strings.TrimSpace(params.Query)
 	if (params.Sort == "" || params.Sort == "relevance") && q != "" {
+		escaped := escapeILIKE(q)
+		escIdx := nextArgIdx
+		rawIdx := nextArgIdx + 1
 		return fmt.Sprintf(`ORDER BY (
 			CASE
-				WHEN p.title ILIKE $%d || '%%' THEN 3.0
-				WHEN p.title ILIKE '%%' || $%d || '%%' THEN 2.0
+				WHEN p.title ILIKE $%d || '%%' ESCAPE '\' THEN 5.0
+				WHEN p.title ILIKE '%% ' || $%d || '%%' ESCAPE '\'
+					OR p.title ILIKE '%%-' || $%d || '%%' ESCAPE '\'
+					OR p.title ILIKE '%%:' || $%d || '%%' ESCAPE '\' THEN 3.5
+				WHEN p.title ILIKE '%%' || $%d || '%%' ESCAPE '\' THEN 2.0
 				ELSE 0.0
 			END
 			+ word_similarity($%d, p.title) * 2.0
 			+ similarity($%d, p.title)
-		) DESC, p.sales_count DESC`, nextArgIdx, nextArgIdx, nextArgIdx, nextArgIdx), []any{q}
+		) DESC, p.sales_count DESC`, escIdx, escIdx, escIdx, escIdx, escIdx, rawIdx, rawIdx), []any{escaped, q}
 	}
 
 	switch params.Sort {

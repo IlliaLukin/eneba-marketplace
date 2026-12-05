@@ -35,9 +35,9 @@ PostgreSQL 16+ with pg_trgm (Neon / Docker Compose)
    - Each block type (`hero_banner`, `best_sellers`, `deals`, `platform_spotlight`) is resolved by its own backend service in `backend/internal/homepage/resolvers.go` — nothing is hardcoded on the frontend.
 2. **Store Catalog (`/store`):**
    - Browse all seeded marketplace products with multi-select filters (`platform`, `region`, `genre`), price range (`min_price`, `max_price`), stock filter, sorting (`popular`, `price_asc`, `price_desc`, `discount_desc`, `newest`), pagination, and URL query-param synchronization.
-3. **Global Typo-Tolerant Search (`/api/search` & Header `SearchBar`):**
-   - Available from every page via the sticky header with debounced live autocomplete.
-   - Uses PostgreSQL `pg_trgm` GIN index (`word_similarity` + `similarity` + `ILIKE`) to handle typos (`cybrepnk` → `Cyberpunk 2077`, `eldring` → `Elden Ring`, `witchr` → `The Witcher 3`) and partial names.
+3. **Smart First-Letter Prefix & Typo-Tolerant Search (`/api/search` & Header `SearchBar`):**
+   - Available from every page via the sticky header with debounced live autocomplete starting from the **very first character** (`1+` chars), highlighting matched prefix letters and supporting full keyboard navigation (`ArrowDown`, `ArrowUp`, `Enter`, `Escape`).
+   - Prioritizes exact title-start and word-start prefixes before substring matches, combined with PostgreSQL `pg_trgm` GIN index (`word_similarity` + `similarity`) to handle typos (`cybrepnk` → `Cyberpunk 2077`, `eldring` → `Elden Ring`, `witchr` → `The Witcher 3`) and partial names.
 4. **Product Page & Multi-Seller Offers (`/product/:slug`):**
    - Full product details (platform, region, DRM, genre, release year) plus all competing seller offers sorted by availability and lowest price, showing seller verification, rating, review count, edition, and real key stock count.
 5. **Authentication (`/login`, `/register`):**
